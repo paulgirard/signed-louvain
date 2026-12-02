@@ -717,10 +717,9 @@ def best_partition(
     random_state: int | RandomState | None = None,
     pass_max=10,
     epsilon=1e-7,
-    return_dendogram=False,
     consider_empty_community=False,
     silent=True,
-)-> DendogramResult | PartitionResult:
+)-> PartitionResult:
     """
     Computes the partition of the graph nodes which tries to maximise the modularity
     using a Louvain-inspired heuristics.
@@ -787,8 +786,7 @@ def best_partition(
         consider_empty_community=consider_empty_community,
         silent=silent,
     )
-    if return_dendogram:
-        return result
-    else:
-        partition = partition_at_level(result['dendogram'], len(result['dendogram']) - 1)
-        return {'partition': partition, 'modularity': result['modularity']}
+
+    partition = partition_at_level(result['dendogram'], len(result['dendogram']) - 1)
+    return {'partition': partition, 'modularity': result['modularity']}
+

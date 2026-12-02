@@ -15,7 +15,6 @@ communities = cd.best_partition(layers=[posgraph, neggraph],
                                 weight='weight',
                                 random_state=42,
                                 pass_max=40,
-                                return_dendogram=False,
                                 silent=True)
 assert 'partition' in communities
 assert communities['partition'] == {0: 2, 1: 1, 2: 2, 3: 2, 4: 1, 5: 0, 6: 0, 7: 1}
