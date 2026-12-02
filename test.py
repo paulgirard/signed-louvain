@@ -17,5 +17,7 @@ communities = cd.best_partition(layers=[posgraph, neggraph],
                                 pass_max=40,
                                 return_dendogram=False,
                                 silent=True)
-
-assert communities == {0: 2, 1: 1, 2: 2, 3: 2, 4: 1, 5: 0, 6: 0, 7: 1}
+assert 'partition' in communities
+assert communities['partition'] == {0: 2, 1: 1, 2: 2, 3: 2, 4: 1, 5: 0, 6: 0, 7: 1}
+assert communities['modularity'] is not None
+print(communities)

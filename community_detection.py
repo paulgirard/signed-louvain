@@ -6,9 +6,11 @@
 
 import numbers
 import time
+from typing import TypedDict
 
 import networkx as nx
 import numpy as np
+from networkx.algorithms.bipartite import modularity
 from numpy.random import RandomState
 
 # In[ ]:
@@ -198,7 +200,7 @@ class Wrapper(object):
             total_cost += self.layer_weights[idx] * value
         return total_cost
 
-    def modularity(self):
+    def modularity(self) -> float:
         """
         Computes the modularity of the partition of the graph
         using the stored status.
@@ -523,6 +525,9 @@ class Status(Wrapper):
 
 # In[ ]:
 
+class DendogramResult(TypedDict):
+    dendogram: list[dict]
+    modularity: float|None
 
 def generate_dendrogram(
     layers=[nx.Graph(), nx.Graph()],
@@ -537,7 +542,7 @@ def generate_dendrogram(
     epsilon=1e-7,
     consider_empty_community=False,
     silent=True,
-):
+)->DendogramResult:
     """
     Find communities in a (multiplex) graph and returns the associated dendrogram.
     ----------
@@ -615,7 +620,7 @@ def generate_dendrogram(
         part = dict([])
         for i, node in enumerate(layers[0].nodes()):
             part[node] = i
-        return [part]
+        return {"dendogram": [part], "modularity":None}
 
     cur_layers = layers.copy()
     status = Status(
@@ -657,7 +662,7 @@ def generate_dendrogram(
     if not silent:
         print("computing time:", time.time() - status.start_time)
         print("computing times to build k-graph:", status.times_to_build_k_hop_graph)
-    return status_list[:]
+    return {'dendogram': status_list[:], "modularity": mod}
 
 
 # In[ ]:
@@ -697,6 +702,9 @@ def partition_at_level(dendrogram, level):
 
 # In[ ]:
 
+class PartitionResult(TypedDict):
+    partition:dict
+    modularity: float|None
 
 def best_partition(
     layers=[nx.Graph(), nx.Graph()],
@@ -712,7 +720,7 @@ def best_partition(
     return_dendogram=False,
     consider_empty_community=False,
     silent=True,
-):
+)-> DendogramResult | PartitionResult:
     """
     Computes the partition of the graph nodes which tries to maximise the modularity
     using a Louvain-inspired heuristics.
@@ -765,7 +773,7 @@ def best_partition(
     See also
     generate_dendrogram : to obtain all the decompositions levels
     """
-    dendo = generate_dendrogram(
+    result = generate_dendrogram(
         layers=layers,
         layer_weights=layer_weights,
         resolutions=resolutions,
@@ -780,6 +788,7 @@ def best_partition(
         silent=silent,
     )
     if return_dendogram:
-        return dendo
+        return result
     else:
-        return partition_at_level(dendo, len(dendo) - 1)
+        partition = partition_at_level(result['dendogram'], len(result['dendogram']) - 1)
+        return {'partition': partition, 'modularity': result['modularity']}
